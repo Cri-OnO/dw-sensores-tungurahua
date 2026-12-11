@@ -5,6 +5,7 @@ library(naniar)
 library(mice)
 set.seed(20261211)
 dir.create("resultados", showWarnings = FALSE)
+dir.create("evidencias/graficos", recursive=TRUE, showWarnings=FALSE)
 archivo <- "datos/sensores_simulados.csv.gz"
 con <- gzfile(archivo, "rt")
 datos <- as.data.table(read.csv(con))
@@ -14,7 +15,7 @@ nombres <- c(temperatura="Temperatura (°C)", humedad="Humedad (%)", pm="PM2.5 (
 stopifnot(all(c("minuto", vars) %in% names(datos)), !anyNA(datos$minuto), !anyDuplicated(datos$minuto))
 guardar <- function(x, nombre) fwrite(x, file.path("resultados", nombre))
 grafico <- function(p, nombre, ancho=8, alto=3.6) {
-  ggsave(file.path("resultados", nombre), p, width=ancho, height=alto, dpi=200, bg="white")
+  ggsave(file.path("evidencias/graficos", nombre), p, width=ancho, height=alto, dpi=200, bg="white")
 }
 theme_set(theme_minimal(base_size=12) + theme(panel.grid.minor=element_blank(),
   plot.title=element_text(face="bold"), legend.position="bottom"))
@@ -115,5 +116,5 @@ for (v in vars) {
 completo[,minuto:=datos$minuto]
 completo[,pm_winsorizado:=datos$atipico]
 setcolorder(completo,c("minuto",vars))
-guardar(completo,"sensores_tratados.csv.gz")
+fwrite(completo,"datos/sensores_tratados.csv.gz")
 writeLines(capture.output(sessionInfo()),"resultados/sesion_R.txt")
